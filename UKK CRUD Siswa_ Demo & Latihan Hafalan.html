@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UKK CRUD Siswa: Demo & Latihan Hafalan</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2f7;--card:#fff;--tx:#1b2433;--mut:#6b7686;--pri:#1f3a5f;--bd:#d6dce5;--code:#1e1e1e;--ok:#2e8b57;--bad:#c0392b;--warn:#e0a800}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--card:#1a212c;--tx:#e8edf5;--mut:#8f9bad;--pri:#5b8bd0;--bd:#2c3646}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--tx);font-family:system-ui,Arial,sans-serif;line-height:1.5}
+.wrap{max-width:900px;margin:auto}
+h1{font-size:20px;margin:0 0 4px;color:var(--pri)}h2{font-size:18px;margin:0 0 12px;color:var(--pri)}
+.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font-size:14px;cursor:pointer}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.btn{display:inline-block;padding:7px 13px;background:#888;color:#fff;border:0;border-radius:4px;cursor:pointer;font-size:14px}
+.t{background:var(--ok)}.e{background:var(--warn)}.h{background:var(--bad)}.p{background:var(--pri)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,textarea,select{font:inherit;color:var(--tx);background:var(--card)}
+.f input,.f textarea{width:100%;padding:9px;margin:5px 0 12px;border:1px solid var(--bd);border-radius:4px}
+.s input{padding:8px;border:1px solid var(--bd);border-radius:4px;width:150px}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{border:1px solid var(--bd);padding:9px;text-align:left;font-size:14px}th{background:#1f3a5f;color:#fff}
+tr:nth-child(even) td{background:rgba(127,127,127,.07)}
+.sql{margin-top:12px;background:var(--code);color:#a6e22e;padding:10px;border-radius:6px;font:12px/1.5 monospace;white-space:pre-wrap;word-break:break-all}
+.sql b{color:#66d9ef}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chip{padding:6px 10px;border:1px solid var(--bd);border-radius:20px;background:var(--card);color:var(--tx);font-size:13px;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+pre.code{background:var(--code);color:#d4d4d4;padding:12px;border-radius:6px;font:13px/1.9 monospace;white-space:pre-wrap;overflow-x:auto;margin:10px 0}
+pre.code input{font:13px monospace;background:#3a3b34;color:#fff;border:1px solid #75715e;border-radius:3px;padding:1px 3px;margin:0 1px}
+pre.code input.ok{border-color:#2e8b57;background:#1f4d36}pre.code input.bad{border-color:#e74c3c;background:#5a2520}
+.tip{background:rgba(224,168,0,.15);border-left:4px solid var(--warn);padding:10px;border-radius:4px;font-size:14px;margin:10px 0}
+textarea.ty{width:100%;height:230px;padding:10px;border:1px solid var(--bd);border-radius:6px;font:13px/1.5 monospace}
+.res div{font:12px monospace;padding:2px 6px;white-space:pre-wrap}.res .y{color:var(--ok)}.res .n{color:var(--bad)}
+.score{font-weight:bold;margin:8px 0}
+.kw{color:#c586c0}.fn{color:#dcdcaa}.vr{color:#9cdcfe}.st{color:#ce9178}.nm{color:#b5cea8}.tg{color:#569cd6}.tp{color:#4ec9b0}
+.res .y{background:#1e1e1e;color:#d4d4d4}
+.vs{background:#1e1e1e;color:#ccc;overflow:hidden;font-size:13px}
+.vtitle{background:#323233;text-align:center;padding:6px;color:#999;font-size:12px}
+.vbody{display:flex;min-height:320px}.vside{width:160px;background:#252526;flex:none}
+.vh{font-size:11px;padding:8px 14px;color:#bbb}.vh2{font-size:11px;font-weight:bold;padding:4px 10px;color:#ccc}
+#files .chip{display:block;width:100%;text-align:left;border:0;border-radius:0;background:transparent;color:#ccc;padding:4px 14px;font-size:13px}
+#files .chip.on{background:#37373d;color:#fff}#files .chip::before{content:"📄 "}
+.vmain{flex:1;min-width:0;background:#1e1e1e}.vtabs{display:flex;background:#252526;align-items:center;flex-wrap:wrap}
+#vtab{background:#1e1e1e;padding:8px 14px;border-top:2px solid #007acc;color:#fff}
+#modes{margin-left:auto;padding:4px;display:flex;gap:4px;flex-wrap:wrap}
+#modes .chip{background:#3c3c3c;color:#ccc;border:0;padding:4px 8px;font-size:12px;border-radius:3px}#modes .chip.on{background:#0e639c;color:#fff}
+.vtip{padding:6px 12px;color:#dcdcaa;font-size:12px;background:#252526;border-top:1px solid #333}.vtip b{color:#fff}
+.vstat{background:#007acc;color:#fff;padding:3px 12px;font-size:12px;display:flex;justify-content:space-between}
+#lat>.tip{margin:12px}#area .row{padding:8px 12px;margin:0}.vs .score{color:#fff;padding:6px 12px 0}.vs .res{padding:4px 6px}
+.ed{display:flex;background:var(--code);overflow:auto}
+.gut{margin:0;padding:12px 8px;font:13px/1.9 monospace;color:#858585;text-align:right;user-select:none;background:var(--code)}
+.gut.g20{font:13px/20px monospace;padding:10px 8px}
+.ed pre.code{margin:0;border-radius:0;white-space:pre;flex:1 0 auto}
+.ov{position:relative;flex:1 0 auto}.ov pre.code{position:absolute;top:0;left:0;background:transparent;pointer-events:none;font:13px/20px monospace;padding:10px;margin:0}
+.ov textarea.ty{display:block;position:relative;background:transparent;color:transparent;caret-color:#fff;border:0;border-radius:0;resize:none;overflow:hidden;outline:0;white-space:pre;font:13px/20px monospace;padding:10px;min-width:34ch;height:auto}
+@media(max-width:600px){.vbody{flex-direction:column}.vside{width:auto}#files{display:flex;overflow-x:auto}#files .chip{white-space:nowrap;width:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>UKK RPL: CRUD Data Siswa</h1>
+<div class="sub">PHP &amp; MySQL · folder ukk_siswa · database db_sekolah · tabel siswa</div>
+<div class="tabs"><button class="tab on" data-t="demo">🖥️ Demo Web</button><button class="tab" data-t="lat">🧠 Latihan Hafalan</button></div>
+
+<div id="demo" class="card"></div>
+<div id="lat" class="card" style="display:none;padding:0;overflow:hidden">
+<div class="vs"><div class="vtitle">ukk_siswa — Visual Studio Code</div><div class="vbody"><div class="vside"><div class="vh">EXPLORER</div><div class="vh2">▾ UKK_SISWA</div><div id="files"></div></div><div class="vmain"><div class="vtabs"><span id="vtab"></span><div id="modes">
+<button class="chip on" data-m="easy">1 · Isi kata kunci</button>
+<button class="chip" data-m="hard">2 · Isi banyak kata</button>
+<button class="chip" data-m="type">3 · Ketik dari nol</button>
+</div>
+</div><div class="vtip" id="mn"></div><div id="area"></div></div></div><div class="vstat"><span>⎇ main</span><span id="vs2"></span></div></div>
+<div class="tip"><b>Cara pakai:</b> mulai mode 1 sampai skor 100% dua kali berturut-turut, lanjut mode 2, terakhir mode 3 tanpa mengintip. Ulangi 1 file per hari (spaced repetition): hari ini, besok, lusa, minggu depan.</div>
+</div>
+</div>
+
+<script>
+/* ===== DEMO CRUD ===== */
+let D=[{id:1,nis:'2401001',nama:'Andi Pratama',kelas:'XI RPL 1',alamat:'Jl. Merdeka No. 10, Bandung'},
+{id:2,nis:'2401002',nama:'Siti Aisyah',kelas:'XI RPL 1',alamat:'Jl. Cihampelas No. 25, Bandung'},
+{id:3,nis:'2401003',nama:'Budi Santoso',kelas:'XI RPL 2',alamat:'Jl. Dago No. 7, Bandung'}];
+let nid=4,view='list',q='',eid=0,sqlLog='-- belum ada query',askDel=0;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setSql(s){sqlLog=s.replace(/\b(SELECT|INSERT INTO|UPDATE|DELETE FROM|FROM|WHERE|VALUES|SET|LIKE|ORDER BY)\b/g,'<b>$1</b>')}
+function demo(){
+const el=$('#demo');
+if(view==='list'){
+const rows=D.filter(r=>r.nama.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.id-a.id);
+setSql(`SELECT * FROM siswa WHERE nama LIKE '%${q}%' ORDER BY id DESC`);
+if(!window._k)sqlLog=sqlLog;
+el.innerHTML=`<h2>Data Siswa Sekolah</h2><div class="bar"><button class="btn t" onclick="go('add')">+ Tambah Siswa</button><div class="s"><input id="cari" placeholder="Cari nama..." value="${esc(q)}"> <button class="btn" onclick="q=$('#cari').value;demo()">Cari</button></div></div>
+<div class="sc"><table><tr><th>No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Alamat</th><th>Aksi</th></tr>
+${rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nis)}</td><td>${esc(r.nama)}</td><td>${esc(r.kelas)}</td><td>${esc(r.alamat)}</td><td><button class="btn e" onclick="go('edit',${r.id})">Edit</button> <button class="btn h" onclick="del(${r.id})">${askDel===r.id?'Yakin?':'Hapus'}</button></td></tr>`).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--mut)">Data tidak ditemukan.</td></tr>`}
+</table></div><div class="sql">${sqlLog}</div>`;
+}else{
+const r=view==='edit'?D.find(x=>x.id===eid):{nis:'',nama:'',kelas:'',alamat:''};
+el.innerHTML=`<h2>${view==='edit'?'Edit':'Tambah'} Data Siswa</h2><div class="f">
+<label><b>NIS</b></label><input id="nis" maxlength="10" value="${esc(r.nis)}">
+<label><b>Nama</b></label><input id="nama" maxlength="50" value="${esc(r.nama)}">
+<label><b>Kelas</b></label><input id="kelas" maxlength="10" placeholder="Contoh: XI RPL 1" value="${esc(r.kelas)}">
+<label><b>Alamat</b></label><textarea id="alamat" rows="3">${esc(r.alamat)}</textarea>
+<p id="err" style="color:var(--bad);font-weight:bold"></p>
+<button class="btn ${view==='edit'?'e':'t'}" onclick="save()">${view==='edit'?'Update':'Simpan'}</button> <button class="btn" onclick="go('list')">Batal</button></div>`;
+}}
+function go(v,id){view=v;eid=id||0;askDel=0;demo()}
+function save(){
+const v={nis:$('#nis').value.trim(),nama:$('#nama').value.trim(),kelas:$('#kelas').value.trim(),alamat:$('#alamat').value.trim()};
+if(Object.values(v).some(x=>!x)){$('#err').textContent='Semua field wajib diisi.';return}
+if(view==='edit'){Object.assign(D.find(x=>x.id===eid),v);var s=`UPDATE siswa SET nis='${v.nis}', nama='${v.nama}', kelas='${v.kelas}', alamat='${v.alamat}' WHERE id=${eid}`}
+else{D.push({id:nid++,...v});var s=`INSERT INTO siswa (nis, nama, kelas, alamat) VALUES ('${v.nis}', '${v.nama}', '${v.kelas}', '${v.alamat}')`}
+view='list';demo();setSql(s);$('.sql').innerHTML=sqlLog+'\n-- lalu header("Location: index.php")';
+}
+function del(id){
+if(askDel!==id){askDel=id;demo();return}
+D=D.filter(x=>x.id!==id);askDel=0;demo();setSql(`DELETE FROM siswa WHERE id=${id}`);$('.sql').innerHTML=sqlLog+'\n-- lalu header("Location: index.php")';
+}
+
+/* ===== LATIHAN ===== */
+const F={
+'koneksi.php':{m:'Pola: 4 variabel → connect → cek gagal → die. Urutan host, user, pass, db.',c:`<?php
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db   = "db_sekolah";
+
+$koneksi = mysqli_connect($host, $user, $pass, $db);
+
+if (!$koneksi) {
+    die("Koneksi gagal: " . mysqli_connect_error());
+}`},
+'index.php':{m:'READ: cari → SELECT → query. Lalu num_rows > 0 ? while fetch_assoc : "tidak ditemukan". Selalu htmlspecialchars saat menampilkan.',c:`<?php
+include "koneksi.php";
+
+$cari = isset($_GET['cari']) ? mysqli_real_escape_string($koneksi, $_GET['cari']) : "";
+$sql  = "SELECT * FROM siswa WHERE nama LIKE '%$cari%' ORDER BY id DESC";
+$data = mysqli_query($koneksi, $sql);
+?>
+<?php
+$no = 1;
+if (mysqli_num_rows($data) > 0) {
+    while ($row = mysqli_fetch_assoc($data)) { ?>
+<td><?= $no++ ?></td>
+<td><?= htmlspecialchars($row['nis']) ?></td>
+<a href="edit.php?id=<?= $row['id'] ?>">Edit</a>
+<a href="hapus.php?id=<?= $row['id'] ?>">Hapus</a>
+<?php }
+} else {
+    echo "<tr><td colspan='6'>Data tidak ditemukan.</td></tr>";
+} ?>`},
+'tambah.php':{m:'CREATE: if isset(POST simpan) → 4× escape → INSERT → if query berhasil: header + exit, else $error.',c:`<?php
+include "koneksi.php";
+
+if (isset($_POST['simpan'])) {
+    $nis    = mysqli_real_escape_string($koneksi, $_POST['nis']);
+    $nama   = mysqli_real_escape_string($koneksi, $_POST['nama']);
+    $kelas  = mysqli_real_escape_string($koneksi, $_POST['kelas']);
+    $alamat = mysqli_real_escape_string($koneksi, $_POST['alamat']);
+
+    $sql = "INSERT INTO siswa (nis, nama, kelas, alamat) VALUES ('$nis', '$nama', '$kelas', '$alamat')";
+    if (mysqli_query($koneksi, $sql)) {
+        header("Location: index.php");
+        exit;
+    } else {
+        $error = "Gagal menyimpan: " . mysqli_error($koneksi);
+    }
+}`},
+'edit.php':{m:'UPDATE = CREATE + id. Ambil id dari GET (int), proses POST update, lalu SELECT ... WHERE id untuk mengisi form. Kalau kosong: die.',c:`<?php
+include "koneksi.php";
+
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+if (isset($_POST['update'])) {
+    $id     = (int) $_POST['id'];
+    $nis    = mysqli_real_escape_string($koneksi, $_POST['nis']);
+
+    $sql = "UPDATE siswa SET nis='$nis', nama='$nama', kelas='$kelas', alamat='$alamat' WHERE id=$id";
+    if (mysqli_query($koneksi, $sql)) {
+        header("Location: index.php");
+        exit;
+    } else {
+        $error = "Gagal mengubah: " . mysqli_error($koneksi);
+    }
+}
+
+$hasil = mysqli_query($koneksi, "SELECT * FROM siswa WHERE id=$id");
+$row   = mysqli_fetch_assoc($hasil);
+
+if (!$row) {
+    die("Data siswa tidak ditemukan. <a href='index.php'>Kembali</a>");
+}`},
+'hapus.php':{m:'DELETE paling pendek: id (int) → if id > 0 → DELETE WHERE id → header + exit.',c:`<?php
+include "koneksi.php";
+
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+if ($id > 0) {
+    mysqli_query($koneksi, "DELETE FROM siswa WHERE id=$id");
+}
+
+header("Location: index.php");
+exit;`},
+'db_sekolah.sql':{m:'Urutan: CREATE DATABASE → USE → CREATE TABLE (id, nis, nama, kelas, alamat) → INSERT 3 data.',c:`CREATE DATABASE IF NOT EXISTS db_sekolah;
+USE db_sekolah;
+
+CREATE TABLE IF NOT EXISTS siswa (
+  id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  nis VARCHAR(10) NOT NULL,
+  nama VARCHAR(50) NOT NULL,
+  kelas VARCHAR(10) NOT NULL,
+  alamat TEXT NOT NULL
+);
+
+INSERT INTO siswa (nis, nama, kelas, alamat) VALUES
+('2401001', 'Andi Pratama', 'XI RPL 1', 'Jl. Merdeka No. 10, Bandung'),
+('2401002', 'Siti Aisyah', 'XI RPL 1', 'Jl. Cihampelas No. 25, Bandung');`}
+};
+Object.assign(F,{
+'index.php':{m:'READ: cari → SELECT → query. Lalu head + form cari, tabel: num_rows > 0 ? while fetch_assoc : "tidak ditemukan". Selalu htmlspecialchars saat menampilkan.',c:`<?php
+include "koneksi.php";
+
+$cari = isset($_GET['cari']) ? mysqli_real_escape_string($koneksi, $_GET['cari']) : "";
+$sql  = "SELECT * FROM siswa WHERE nama LIKE '%$cari%' ORDER BY id DESC";
+$data = mysqli_query($koneksi, $sql);
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Data Siswa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h2>Data Siswa Sekolah</h2>
+
+    <div class="bar">
+        <a href="tambah.php" class="btn btn-tambah">+ Tambah Siswa</a>
+        <form method="get" class="cari">
+            <input type="text" name="cari" placeholder="Cari nama..." value="<?= htmlspecialchars($cari) ?>">
+            <button type="submit" class="btn">Cari</button>
+        </form>
+    </div>
+
+    <table>
+        <tr>
+            <th>No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Alamat</th><th>Aksi</th>
+        </tr>
+        <?php
+        $no = 1;
+        if (mysqli_num_rows($data) > 0) {
+            while ($row = mysqli_fetch_assoc($data)) { ?>
+                <tr>
+                    <td><?= $no++ ?></td>
+                    <td><?= htmlspecialchars($row['nis']) ?></td>
+                    <td><?= htmlspecialchars($row['nama']) ?></td>
+                    <td><?= htmlspecialchars($row['kelas']) ?></td>
+                    <td><?= htmlspecialchars($row['alamat']) ?></td>
+                    <td>
+                        <a href="edit.php?id=<?= $row['id'] ?>" class="btn btn-edit">Edit</a>
+                        <a href="hapus.php?id=<?= $row['id'] ?>" class="btn btn-hapus"
+                           onclick="return confirm('Yakin ingin menghapus data ini?')">Hapus</a>
+                    </td>
+                </tr>
+            <?php }
+        } else {
+            echo "<tr><td colspan='6' class='kosong'>Data tidak ditemukan.</td></tr>";
+        } ?>
+    </table>
+</div>
+</body>
+</html>`},
+'tambah.php':{m:'CREATE: if isset(POST simpan) → 4× escape → INSERT → if query berhasil: header + exit, else $error. Lalu form 4 input + tombol Simpan/Batal.',c:`<?php
+include "koneksi.php";
+
+if (isset($_POST['simpan'])) {
+    $nis    = mysqli_real_escape_string($koneksi, $_POST['nis']);
+    $nama   = mysqli_real_escape_string($koneksi, $_POST['nama']);
+    $kelas  = mysqli_real_escape_string($koneksi, $_POST['kelas']);
+    $alamat = mysqli_real_escape_string($koneksi, $_POST['alamat']);
+
+    $sql = "INSERT INTO siswa (nis, nama, kelas, alamat) VALUES ('$nis', '$nama', '$kelas', '$alamat')";
+    if (mysqli_query($koneksi, $sql)) {
+        header("Location: index.php");
+        exit;
+    } else {
+        $error = "Gagal menyimpan: " . mysqli_error($koneksi);
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Siswa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h2>Tambah Data Siswa</h2>
+    <?php if (isset($error)) echo "<p class='error'>$error</p>"; ?>
+    <form method="post">
+        <label>NIS</label>
+        <input type="text" name="nis" maxlength="10" required>
+
+        <label>Nama</label>
+        <input type="text" name="nama" maxlength="50" required>
+
+        <label>Kelas</label>
+        <input type="text" name="kelas" maxlength="10" placeholder="Contoh: XI RPL 1" required>
+
+        <label>Alamat</label>
+        <textarea name="alamat" rows="3" required></textarea>
+
+        <button type="submit" name="simpan" class="btn btn-tambah">Simpan</button>
+        <a href="index.php" class="btn">Batal</a>
+    </form>
+</div>
+</body>
+</html>`},
+'edit.php':{m:'UPDATE = CREATE + id. Ambil id dari GET (int), proses POST update, lalu SELECT ... WHERE id untuk mengisi form (value + htmlspecialchars). Kalau kosong: die.',c:`<?php
+include "koneksi.php";
+
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+if (isset($_POST['update'])) {
+    $id     = (int) $_POST['id'];
+    $nis    = mysqli_real_escape_string($koneksi, $_POST['nis']);
+    $nama   = mysqli_real_escape_string($koneksi, $_POST['nama']);
+    $kelas  = mysqli_real_escape_string($koneksi, $_POST['kelas']);
+    $alamat = mysqli_real_escape_string($koneksi, $_POST['alamat']);
+
+    $sql = "UPDATE siswa SET nis='$nis', nama='$nama', kelas='$kelas', alamat='$alamat' WHERE id=$id";
+    if (mysqli_query($koneksi, $sql)) {
+        header("Location: index.php");
+        exit;
+    } else {
+        $error = "Gagal mengubah: " . mysqli_error($koneksi);
+    }
+}
+
+$hasil = mysqli_query($koneksi, "SELECT * FROM siswa WHERE id=$id");
+$row   = mysqli_fetch_assoc($hasil);
+
+if (!$row) {
+    die("Data siswa tidak ditemukan. <a href='index.php'>Kembali</a>");
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Siswa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h2>Edit Data Siswa</h2>
+    <?php if (isset($error)) echo "<p class='error'>$error</p>"; ?>
+    <form method="post">
+        <input type="hidden" name="id" value="<?= $row['id'] ?>">
+
+        <label>NIS</label>
+        <input type="text" name="nis" maxlength="10" value="<?= htmlspecialchars($row['nis']) ?>" required>
+
+        <label>Nama</label>
+        <input type="text" name="nama" maxlength="50" value="<?= htmlspecialchars($row['nama']) ?>" required>
+
+        <label>Kelas</label>
+        <input type="text" name="kelas" maxlength="10" value="<?= htmlspecialchars($row['kelas']) ?>" required>
+
+        <label>Alamat</label>
+        <textarea name="alamat" rows="3" required><?= htmlspecialchars($row['alamat']) ?></textarea>
+
+        <button type="submit" name="update" class="btn btn-edit">Update</button>
+        <a href="index.php" class="btn">Batal</a>
+    </form>
+</div>
+</body>
+</html>`},
+'db_sekolah.sql':{m:'Urutan: CREATE DATABASE → USE → CREATE TABLE (id, nis, nama, kelas, alamat) → INSERT 3 data.',c:`CREATE DATABASE IF NOT EXISTS db_sekolah;
+USE db_sekolah;
+
+CREATE TABLE IF NOT EXISTS siswa (
+  id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  nis VARCHAR(10) NOT NULL,
+  nama VARCHAR(50) NOT NULL,
+  kelas VARCHAR(10) NOT NULL,
+  alamat TEXT NOT NULL
+);
+
+INSERT INTO siswa (nis, nama, kelas, alamat) VALUES
+('2401001', 'Andi Pratama', 'XI RPL 1', 'Jl. Merdeka No. 10, Bandung'),
+('2401002', 'Siti Aisyah', 'XI RPL 1', 'Jl. Cihampelas No. 25, Bandung'),
+('2401003', 'Budi Santoso', 'XI RPL 2', 'Jl. Dago No. 7, Bandung');`},
+'style.css':{m:'Urutan: reset (*) → body → .container → h2 → .bar/.cari → input → label → table/th/td → .kosong → .btn + 3 warna (tambah hijau, edit kuning, hapus merah) → .error.',c:`* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #eef2f7;
+    margin: 0;
+    padding: 30px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+}
+
+h2 {
+    margin-top: 0;
+    color: #1f3a5f;
+}
+
+.bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.cari {
+    display: flex;
+    gap: 6px;
+}
+
+input[type=text], textarea {
+    width: 100%;
+    padding: 9px;
+    margin: 5px 0 14px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+.cari input[type=text] {
+    margin: 0;
+    width: 200px;
+}
+
+label {
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 9px;
+    text-align: left;
+}
+
+th {
+    background-color: #1f3a5f;
+    color: #fff;
+}
+
+tr:nth-child(even) {
+    background-color: #f6f8fb;
+}
+
+.kosong {
+    text-align: center;
+    color: #888;
+}
+
+.btn {
+    display: inline-block;
+    padding: 7px 13px;
+    background-color: #888;
+    color: #fff;
+    text-decoration: none;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-tambah {
+    background-color: #2e8b57;
+}
+
+.btn-edit {
+    background-color: #e0a800;
+}
+
+.btn-hapus {
+    background-color: #c0392b;
+}
+
+.error {
+    color: #c0392b;
+    font-weight: bold;
+}`}
+});
+function tok(l){const r=[],re=/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(#[0-9a-fA-F]{3,6}\b)|(\$[A-Za-z_]\w*)|(<\?php|<\?=|\?>)|(\.[A-Za-z][\w-]*)|([a-z][a-z-]*)(?=\s*:)|([A-Za-z_]\w*)|(\d+(?:px|%)?)/g;let p=0,m;
+while((m=re.exec(l))){if(m.index>p)r.push([l.slice(p,m.index),'']);
+const w=m[0],lw=w.toLowerCase();const c=m[1]?'st':m[2]?'nm':m[3]?'vr':m[4]?'tg':m[5]?'fn':m[8]?'nm':(m[6]&&!l.slice(0,m.index).trim())?'vr':TY.has(lw)?'tp':KW.has(lw)?'kw':/^\s*\(/.test(l.slice(re.lastIndex))?'fn':'';
+r.push([w,c]);p=re.lastIndex}
+if(p<l.length)r.push([l.slice(p),'']);return r}
+function sync(){const t=$('#ty');if(!t)return;const ls=t.value.split('\n');
+$('#hp').innerHTML=ls.map(x=>hl(x)).join('\n')+'\n';$('#gt').textContent=ls.map((_,i)=>i+1).join('\n');
+t.style.height=(ls.length+1)*20+20+'px';t.style.width=Math.max(34,...ls.map(x=>x.length+4))+'ch'}
+document.addEventListener('input',e=>{if(e.target.id==='ty')sync()});
+document.addEventListener('keydown',e=>{if(e.target.id==='ty'&&e.key==='Tab'){e.preventDefault();const t=e.target;t.setRangeText('    ',t.selectionStart,t.selectionEnd,'end');sync()}});
+const KEY=new Set('border background color padding margin width display flex font text align justify content items gap radius shadow collapse solid none pointer bold cursor weight size inline block center left container max include isset mysqli_real_escape_string mysqli_query mysqli_connect mysqli_error mysqli_connect_error mysqli_fetch_assoc mysqli_num_rows header exit die htmlspecialchars select insert update delete from where values into set like order create table database primary key auto_increment not null varchar while else'.split(' '));
+let cf='koneksi.php',cm='easy';
+function lat(){
+$('#files').innerHTML=Object.keys(F).map(n=>`<button class="chip ${n===cf?'on':''}" onclick="cf='${n}';lat()">${n}</button>`).join('');
+$('#mn').innerHTML='💡 <b>Kunci ingatan:</b> '+esc(F[cf].m);$('#vtab').textContent=cf;$('#vs2').textContent=({php:'PHP',css:'CSS',sql:'SQL'})[cf.split('.')[1]]+' · UTF-8 · Spaces: 4 · Mode '+({easy:'1',hard:'2',type:'3'})[cm];
+document.querySelectorAll('#modes .chip').forEach(b=>b.classList.toggle('on',b.dataset.m===cm));
+const A=$('#area'),code=F[cf].c;
+if(cm==='type'){
+A.innerHTML=`<div class="ed" style="max-height:400px"><pre class="gut g20" id="gt">1</pre><div class="ov"><pre class="code" id="hp"></pre><textarea class="ty" id="ty" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="ketik ${cf} dari ingatan..."></textarea></div></div>
+<div class="row"><button class="btn p" onclick="chk()">Cek</button><button class="btn" onclick="peek()">Intip</button></div><div class="score" id="sc"></div><div class="res" id="rs"></div>`;
+return}
+const hard=cm==='hard';let n=0;
+const html=code.split('\n').map(l=>tok(l).map(([x,c])=>x.split(/([A-Za-z_$][A-Za-z0-9_]*)/).map(t=>{
+if(/^[A-Za-z_$]/.test(t)&&((!hard&&KEY.has(t.toLowerCase()))||(hard&&t.length>=4&&Math.random()<.4))){n++;return `<input data-a="${esc(t)}" size="${t.length+1}" autocapitalize="off" autocomplete="off" spellcheck="false">`}
+return c?`<span class="${c}">${esc(t)}</span>`:esc(t)}).join('')).join('')).join('\n');
+A.innerHTML=`<div class="ed" style="max-height:420px"><pre class="gut">${code.split('\n').map((_,i)=>i+1).join('\n')}</pre><pre class="code">${html}</pre></div><div class="row"><button class="btn p" onclick="cek()">Cek jawaban</button><button class="btn" onclick="lat()">Acak ulang</button><button class="btn" onclick="ans()">Tampilkan jawaban</button></div><div class="score" id="sc">${n} kotak kosong</div>`;
+}
+const KW=new Set('if else while die exit include isset echo return function create database exists use table not null auto_increment primary key insert into values select from where set update delete like order by'.split(' '));
+const TY=new Set(['int','varchar','text']);
+function tokOld(l){const r=[],re=/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\$[A-Za-z_]\w*)|(<\?php|<\?=|\?>)|([A-Za-z_]\w*)|(\d+)/g;let p=0,m;
+while((m=re.exec(l))){if(m.index>p)r.push([l.slice(p,m.index),'']);
+const w=m[0],lw=w.toLowerCase();const c=m[1]?'st':m[2]?'vr':m[3]?'tg':m[5]?'nm':TY.has(lw)?'tp':KW.has(lw)?'kw':/^\s*\(/.test(l.slice(re.lastIndex))?'fn':'';
+r.push([w,c]);p=re.lastIndex}
+if(p<l.length)r.push([l.slice(p),'']);return r}
+const hl=l=>tok(l).map(([x,c])=>c?`<span class="${c}">${esc(x)}</span>`:esc(x)).join('');
+function cek(){let ok=0,all=document.querySelectorAll('#area input');
+all.forEach(i=>{const g=i.value.trim()===i.dataset.a||(/^[a-z_]+$/i.test(i.dataset.a)&&i.value.trim().toLowerCase()===i.dataset.a.toLowerCase()&&/^[A-Z]+$/.test(i.dataset.a));i.className=g?'ok':'bad';if(g)ok++});
+const p=Math.round(ok/all.length*100);$('#sc').textContent=`Skor: ${ok}/${all.length} (${p}%)${p===100?' 🎉 Sempurna!':''}`}
+function ans(){document.querySelectorAll('#area input').forEach(i=>{i.value=i.dataset.a;i.className=''})}
+const nz=s=>s.split('\n').map(l=>l.trim()).filter(Boolean);
+function chk(){const u=nz($('#ty').value),e=nz(F[cf].c);let ok=0;
+$('#rs').innerHTML=e.map((l,i)=>{const g=u[i]===l;if(g)ok++;return g?`<div class="y">✓ ${hl(l)}</div>`:`<div class="n">✗ baris ${i+1}: harusnya  ${esc(l)}\n   kamu tulis: ${esc(u[i]||'(kosong)')}</div>`}).join('');
+const p=Math.round(ok/e.length*100);$('#sc').textContent=`Baris benar: ${ok}/${e.length} (${p}%)${p===100?' 🎉 Hafal!':''}`}
+function peek(){$('#ty').value=F[cf].c;sync()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('#demo').style.display=b.dataset.t==='demo'?'':'none';$('#lat').style.display=b.dataset.t==='lat'?'':'none'});
+document.querySelectorAll('#modes .chip').forEach(b=>b.onclick=()=>{cm=b.dataset.m;lat()});
+demo();lat();
+</script>
+</body>
+</html>
